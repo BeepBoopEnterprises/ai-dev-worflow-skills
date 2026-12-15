@@ -55,17 +55,13 @@ found at least one gap; a clean run prints nothing and exits 0.
 
 ## Testing
 
-```
-bats oss-surface-polish/tests/*.bats
-```
-
-or, from the repo root:
+From this skill's directory (needs [`bats`](https://github.com/bats-core/bats-core)):
 
 ```
-make test-oss-surface-polish
+bats tests/
 ```
 
 ## Install
 
-Installed as a version-controlled, top-level skill and symlinked into the
-local Claude Code skills directory via the `add-skill-to-tooling` skill.
+Available automatically once the `extract-to-marketplace` plugin is installed —
+no symlink or manual step needed.

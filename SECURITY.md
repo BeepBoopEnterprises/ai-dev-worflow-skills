@@ -11,7 +11,7 @@ installing.
 
 If you find a security issue, please **do not open a public issue**. Report it privately by
 opening a GitHub security advisory on this repository
-(`https://github.com/markddavidoff/ai-dev-worflow-skills` → **Security** → **Report a vulnerability**),
+(`https://github.com/BeepBoopEnterprises/ai-dev-worflow-skills` → **Security** → **Report a vulnerability**),
 or by contacting the maintainer through the address on the GitHub profile.
 
 Please include what the issue is, how to reproduce it, and the impact. There is no bounty and no

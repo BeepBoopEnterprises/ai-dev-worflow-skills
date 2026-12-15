@@ -90,18 +90,13 @@ entries.
 
 ## Testing
 
-```
-bats extract-to-marketplace/tests/*.bats
-```
-
-or, from the repo root:
+From this skill's directory (needs [`bats`](https://github.com/bats-core/bats-core)):
 
 ```
-make test-extract-to-marketplace
+bats tests/
 ```
 
 ## Install
 
-Installed as a version-controlled, top-level skill and symlinked into the
-local Claude Code skills directory via the `add-skill-to-tooling` skill.
-That symlink step is deferred until after this skill merges.
+Available automatically once the `extract-to-marketplace` plugin is installed —
+no symlink or manual step needed.

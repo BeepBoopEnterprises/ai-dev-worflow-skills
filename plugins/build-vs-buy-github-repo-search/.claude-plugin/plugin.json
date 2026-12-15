@@ -1,0 +1,8 @@
+{
+  "name": "build-vs-buy-github-repo-search",
+  "version": "0.1.0",
+  "description": "A build-vs-buy gate: after a design or plan, hunt GitHub for reusable prior art and return a ranked, graded corpus of candidate repos, with a reuse plan for each repo worth using. Scripts gather and never discard; the model judges.",
+  "author": {
+    "name": "Mark Davidoff"
+  }
+}
