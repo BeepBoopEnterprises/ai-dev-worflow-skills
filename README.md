@@ -1,13 +1,16 @@
 # ai-dev-worflow-skills
 
 A [Claude Code plugin marketplace](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces)
-with two plugins:
+with three plugins:
 
 - **session-continuity** — a toolkit for pausing a Claude Code session mid-task and resuming it
   later, in a fresh session, without losing context.
 - **extract-to-marketplace** — carves a subset of a monorepo's Claude Code skills into an
   installable plugin and lands it in a marketplace like this one, with dependency vendoring, leak
   scanning, and surface polish built in.
+- **build-vs-buy-github-repo-search** — after a design or plan exists, hunts GitHub for reusable
+  prior art and returns a ranked, graded corpus of candidate repos, each annotated with which part
+  to reuse instead of building.
 
 ## Quickstart
 
@@ -16,7 +19,7 @@ with two plugins:
    /plugin marketplace add markddavidoff/ai-dev-worflow-skills
    ```
 2. Install whichever plugin(s) you want from the marketplace — `session-continuity`,
-   `extract-to-marketplace`, or both.
+   `extract-to-marketplace`, `build-vs-buy-github-repo-search`, or any mix.
 3. For `session-continuity`: run `/install-session-clis` to put the `claude-resume` and
    `paused-sessions` command-line tools on your `PATH` (symlinked into `~/.local/bin`). The
    `resume-guard` hook registers itself automatically — no settings edit needed.
@@ -48,6 +51,14 @@ with two plugins:
 - **oss-surface-polish** (skill) — drafts or checks a repo's public-facing surface (README,
   LICENSE, CONTRIBUTING, SECURITY, ...) and reviews the first-five-minutes experience from a
   newcomer's seat.
+
+### build-vs-buy-github-repo-search
+
+- **build-vs-buy-github-repo-search** (skill) — takes a design doc or implementation plan,
+  decomposes it into components, and searches GitHub broadly for prior art (scripts gather and
+  never discard; the model judges). Returns a ranked, graded corpus of candidate repos, each with
+  a concrete plan for which part to reuse. It stops at the graded list — pulling code in and wiring
+  it to your project is a separate, later step.
 
 ## License
 

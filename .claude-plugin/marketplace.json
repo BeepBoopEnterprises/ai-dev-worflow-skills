@@ -4,8 +4,8 @@
     "name": "Mark Davidoff"
   },
   "metadata": {
-    "description": "AI development skills marketplace: tools for keeping Claude Code sessions pausable, resumable, and checkpointed across interruptions, and for publishing a monorepo's own skills as installable plugins.",
-    "version": "0.2.0"
+    "description": "AI development skills marketplace: tools for keeping Claude Code sessions pausable, resumable, and checkpointed across interruptions, for publishing a monorepo's own skills as installable plugins, and for hunting GitHub for reusable prior art before building.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
