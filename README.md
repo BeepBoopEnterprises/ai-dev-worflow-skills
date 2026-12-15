@@ -9,8 +9,8 @@ with three plugins:
   installable plugin and lands it in a marketplace like this one, with dependency vendoring, leak
   scanning, and surface polish built in.
 - **build-vs-buy-github-repo-search** — after a design or plan exists, hunts GitHub for reusable
-  prior art and returns a ranked, graded corpus of candidate repos, each annotated with which part
-  to reuse instead of building.
+  prior art and returns a ranked, graded corpus of candidate repos, with a concrete reuse plan for
+  each repo worth using.
 
 ## Quickstart
 
@@ -56,8 +56,8 @@ with three plugins:
 
 - **build-vs-buy-github-repo-search** (skill) — takes a design doc or implementation plan,
   decomposes it into components, and searches GitHub broadly for prior art (scripts gather and
-  never discard; the model judges). Returns a ranked, graded corpus of candidate repos, each with
-  a concrete plan for which part to reuse. It stops at the graded list — pulling code in and wiring
+  never discard; the model judges). Returns a ranked, graded corpus of candidate repos, with a
+  reuse plan for every repo worth using. It stops at the graded list — pulling code in and wiring
   it to your project is a separate, later step.
 
 ## License
