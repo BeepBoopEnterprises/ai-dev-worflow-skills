@@ -1,6 +1,6 @@
 # build-vs-buy-github-repo-search
 
-A Claude Code skill that takes a design doc or implementation plan and returns a graded list of GitHub repositories, each with a concrete plan for which part of it you could reuse instead of building. It stops at the graded list. Pulling code in and wiring it to your project is a separate, later step.
+A Claude Code skill that takes a design doc or implementation plan and returns a graded list of GitHub repositories, with a concrete plan for which part of each worthwhile repo to reuse instead of building. It stops at the graded list. Pulling code in and wiring it to your project is a separate, later step.
 
 ## The build-vs-buy question
 
