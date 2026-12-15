@@ -297,6 +297,14 @@ def test_render_corpus_md_neutralizes_markdown_links_in_description():
     assert "[a/b](" in row  # the real repo-link cell is still a live, unescaped link
 
 
+def test_text_cell_doubles_backslashes_so_escaping_cannot_be_bypassed():
+    # A backslash-laden payload must not re-activate markdown delimiters: the
+    # backslash is doubled first, so the added escape always binds to the delimiter.
+    assert bc._text_cell(r"\](x)") == r"\\\]\(x\)"
+    assert bc._text_cell("[a](b)") == r"\[a\]\(b\)"
+    assert bc._text_cell(r"a\b") == r"a\\b"
+
+
 def test_render_graded_md_groups_by_grade_and_includes_reuse_plan():
     doc = make_graded()
     doc["repos"] = [

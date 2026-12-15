@@ -47,10 +47,10 @@ The gather phase must not filter good repos out, so keep qualifiers loose.
 
 ## Limits
 
-- Repo search returns at most **1,000 results per query**. The scripts fetch at most 100 per
-  query (the skill's own `MAX_LIMIT` cap; `gh search --limit` defaults to 30 and the API allows up to 1,000); a query that hits that cap is marked `truncated` in the
-  corpus. If a truncated query is clearly on target, split it into narrower queries instead of
-  paging deeper.
+- Repo search returns at most **1,000 results per query**. The scripts keep at most 100 per
+  query (the skill's own `MAX_LIMIT` cap; `gh search --limit` defaults to 30 and the API allows up to 1,000). `search.py` asks gh for one more than the cap, so a query with *more* results than the cap is
+  marked `truncated` in the corpus; a query returning exactly the cap is not. If a truncated
+  query is clearly on target, split it into narrower queries instead of paging deeper.
 - GitHub's search API allows about **30 requests per minute** when authenticated. `search.py`
   sleeps about 2.1 seconds between queries to stay under that.
 - **Code search needs auth** and is rate-limited more strictly than repo search. Keep the number

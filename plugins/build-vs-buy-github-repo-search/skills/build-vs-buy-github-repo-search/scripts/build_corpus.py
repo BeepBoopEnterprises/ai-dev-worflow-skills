@@ -255,15 +255,18 @@ def _cell(value) -> str:
 
 
 def _text_cell(value) -> str:
-    """A table cell for untrusted free text (e.g. a GitHub repo description).
+    r"""A table cell for untrusted free text (e.g. a GitHub repo description).
 
-    Beyond _cell, neutralize markdown link/image syntax so a value such as
-    `](http://evil)` cannot render as a live link in the generated report.
+    Escape the backslash FIRST, then the markdown link/image delimiters, so that
+    neither a bare `](http://evil)` nor a backslash-laden variant such as
+    `\](http://evil)` — crafted so a naive escape's own backslash is absorbed and
+    the delimiter stays live — can render as a link. _cell then handles the
+    column separator and whitespace.
     """
-    out = _cell(value)
-    for ch in "[]()":
-        out = out.replace(ch, "\\" + ch)
-    return out
+    text = "" if value is None else str(value)
+    for ch in ("\\", "[", "]", "(", ")"):
+        text = text.replace(ch, "\\" + ch)
+    return _cell(text)
 
 
 def render_corpus_md(doc: dict, template: str) -> str:

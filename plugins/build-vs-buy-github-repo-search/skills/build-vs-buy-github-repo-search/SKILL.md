@@ -130,7 +130,7 @@ python3 <skill>/scripts/build_corpus.py raw_hits.json --out-dir . \
 
 Stop here. Show the user:
 
-- the repo count, queries that errored or hit the per-query cap, and the top of `corpus.md`;
+- the repo count, queries that errored or were marked `truncated` (more results than the cap), and the top of `corpus.md`;
 - the **planned qualify depth**: group size, the budget cap, and the diminishing-returns stop
   rule from Phase 3. **Default budget cap:** read up to about 60 top-ranked repos (three groups
   of 20) and deep-clone up to about 10. State these numbers, or the adjusted ones, so the plan
