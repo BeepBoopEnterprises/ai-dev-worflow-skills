@@ -29,7 +29,7 @@ GH_TIMEOUT_SECONDS = 120
 
 def build_gh_command(q: dict, limit: int) -> list[str]:
     """Return the `gh search ...` argv for one query entry."""
-    limit = max(1, min(int(limit), MAX_LIMIT))
+    limit = max(1, int(limit))  # the result cap (MAX_LIMIT) is applied by run_searches
     # `--` must come AFTER all flags and immediately before the positional
     # query, so the query (even one starting with `-`) is never parsed as an
     # option. Flags placed after `--` would themselves be swallowed as
@@ -77,9 +77,14 @@ def run_searches(
 ) -> list[dict]:
     """Run every query; one raw-hit record each, in input order."""
     effective_limit = max(1, min(int(limit), MAX_LIMIT))
+    # Fetch one more than we keep so `truncated` distinguishes "more results
+    # exist" from "exactly effective_limit exist" (a bare >= check flags the
+    # latter as truncated even though nothing was cut off).
+    probe_limit = effective_limit + 1
     records: list[dict] = []
     seen_ids: set[str] = set()
-    for i, q in enumerate(queries):
+    searched = False  # throttle only BETWEEN real gh calls; leading malformed entries make none
+    for q in queries:
         missing = [k for k in REQUIRED_QUERY_KEYS if not isinstance(q, dict) or k not in q]
         if missing:
             records.append(_record(q, [], False, f"malformed query entry: missing {', '.join(missing)}"))
@@ -93,10 +98,11 @@ def run_searches(
             records.append(_record(q, [], False, f"duplicate query id {q['id']!r}: not run; ids must be unique"))
             continue
         seen_ids.add(q["id"])
-        if i > 0:
+        if searched:
             sleep(MIN_SECONDS_BETWEEN_SEARCHES)
+        searched = True
         try:
-            rc, stdout, stderr = runner(build_gh_command(q, effective_limit))
+            rc, stdout, stderr = runner(build_gh_command(q, probe_limit))
         except OSError as exc:
             records.append(_record(q, [], False, f"gh could not run: {exc}"))
             continue
@@ -104,13 +110,15 @@ def run_searches(
             records.append(_record(q, [], False, stderr.strip() or f"gh exited {rc}"))
             continue
         try:
-            hits = json.loads(stdout) if stdout.strip() else []
-            if not isinstance(hits, list):
+            fetched = json.loads(stdout) if stdout.strip() else []
+            if not isinstance(fetched, list):
                 raise ValueError("expected a JSON array")
         except ValueError as exc:
             records.append(_record(q, [], False, f"unparseable gh output: {exc}"))
             continue
-        records.append(_record(q, hits, len(hits) >= effective_limit, None))
+        # We fetched probe_limit; keep effective_limit and flag truncation only
+        # when strictly more than that was available.
+        records.append(_record(q, fetched[:effective_limit], len(fetched) > effective_limit, None))
     return records
 
 

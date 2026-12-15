@@ -114,7 +114,11 @@ def _repo_from_gh_hit(hit: dict) -> dict:
     }
 
 
-_GITHUB_URL = re.compile(r"github\.com/([^/\s]+/[^/\s#?]+)")
+# Constrain the capture to GitHub's owner/name charset (owner: alphanumerics and
+# hyphens; repo: those plus dot and underscore) so trailing punctuation in a URL
+# (e.g. `github.com/owner/repo)x`) cannot be captured into the name. Any sink that
+# runs git/gh re-validates via is_valid_full_name regardless.
+_GITHUB_URL = re.compile(r"github\.com/([A-Za-z0-9-]+/[A-Za-z0-9._-]+)")
 
 
 def _strip_git_suffix(name: str) -> str:
@@ -245,8 +249,21 @@ def build_corpus(
 
 
 def _cell(value) -> str:
+    """Collapse whitespace and escape the table-column separator."""
     text = "" if value is None else str(value)
     return re.sub(r"\s+", " ", text).replace("|", "\\|").strip()
+
+
+def _text_cell(value) -> str:
+    """A table cell for untrusted free text (e.g. a GitHub repo description).
+
+    Beyond _cell, neutralize markdown link/image syntax so a value such as
+    `](http://evil)` cannot render as a live link in the generated report.
+    """
+    out = _cell(value)
+    for ch in "[]()":
+        out = out.replace(ch, "\\" + ch)
+    return out
 
 
 def render_corpus_md(doc: dict, template: str) -> str:
@@ -266,7 +283,7 @@ def render_corpus_md(doc: dict, template: str) -> str:
         rows.append("| " + " | ".join([
             _cell(f"[{r['full_name']}]({r['url']})" if r["url"] else r["full_name"]),
             _cell(stars), _cell(pushed), _cell(lang), _cell(lic),
-            _cell(flags), _cell(", ".join(r["matched_queries"])), _cell(r["description"]),
+            _cell(flags), _cell(", ".join(r["matched_queries"])), _text_cell(r["description"]),
         ]) + " |")
     return Template(template).substitute(
         goal=doc["goal"], generated_at=doc["generated_at"], repo_count=len(doc["repos"]),

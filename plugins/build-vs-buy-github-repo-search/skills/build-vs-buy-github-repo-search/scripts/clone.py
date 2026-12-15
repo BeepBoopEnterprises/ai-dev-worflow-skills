@@ -94,6 +94,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"clone.py: cannot read {args.selections}: {exc}", file=sys.stderr)
         return 2
 
+    if not isinstance(selections, list):
+        print(
+            f"clone.py: {args.selections} must be a JSON list of {{full_name, tier}} objects",
+            file=sys.stderr,
+        )
+        return 2
+
     dest_root = args.dest_root or tempfile.mkdtemp(prefix="build-vs-buy-clones-")
     os.makedirs(dest_root, exist_ok=True)
 

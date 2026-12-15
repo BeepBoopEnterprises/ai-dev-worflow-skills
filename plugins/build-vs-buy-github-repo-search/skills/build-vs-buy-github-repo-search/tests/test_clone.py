@@ -163,6 +163,15 @@ def test_main_corrupt_selections_file_is_clean_error(tmp_path, capsys):
     assert str(sel) in err and "Traceback" not in err
 
 
+@pytest.mark.parametrize("content", ['{"full_name": "a/b", "tier": "shallow"}', "42", "null", '"a/b"'])
+def test_main_rejects_non_list_selections(content, tmp_path, capsys):
+    sel = tmp_path / "selections.json"
+    sel.write_text(content)  # valid JSON, but not the expected list
+    assert clone.main([str(sel), "--dest-root", str(tmp_path / "c")]) == 2
+    err = capsys.readouterr().err
+    assert "must be a JSON list" in err and "Traceback" not in err
+
+
 @pytest.mark.parametrize("name", ["org/.github", "org/.dotfiles", "a/b.c", "a/_b", "A-1/Re_po.js"])
 def test_leading_dot_and_ordinary_names_are_accepted(name, tmp_path):
     calls = []

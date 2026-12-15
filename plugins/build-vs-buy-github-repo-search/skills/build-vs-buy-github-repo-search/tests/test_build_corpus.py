@@ -227,6 +227,15 @@ def test_code_hit_with_no_usable_fields_does_not_crash():
     assert validate_corpus(doc) == []
 
 
+def test_code_hit_url_with_trailing_punctuation_is_bounded_to_name_charset():
+    # Trailing punctuation in the URL must not bleed into the derived full_name.
+    h = {"path": "p", "repository": {}, "sha": "s", "url": "https://github.com/owner/repo)x"}
+    doc = build_corpus([CODE_RAW("c1", "code", h)], FETCH, goal="g", components=[])
+    assert len(doc["repos"]) == 1
+    assert doc["repos"][0]["full_name"] == "owner/repo"
+    assert validate_corpus(doc) == []
+
+
 # --- ordering_score ---
 
 def _repo(**kw):
@@ -275,6 +284,17 @@ def test_render_corpus_md_escapes_pipes_in_table_cells():
     md = render_corpus_md(doc, (TEMPLATES / "corpus.md.tmpl").read_text())
     row = [ln for ln in md.splitlines() if "a/b" in ln][0]
     assert "x \\| y z" in row
+
+
+def test_render_corpus_md_neutralizes_markdown_links_in_description():
+    # A repo description is attacker-controlled; it must not render as a live link.
+    hit = make_gh_hit(fullName="a/b", description="click ](http://evil.example) now")
+    doc = build_corpus([RAW("q1", "narrow", hit)], FETCH, goal="g", components=[])
+    md = render_corpus_md(doc, (TEMPLATES / "corpus.md.tmpl").read_text())
+    row = [ln for ln in md.splitlines() if "a/b" in ln][0]
+    assert "](http://evil.example)" not in row  # the injected link syntax is escaped
+    assert "\\]\\(http://evil.example\\)" in row
+    assert "[a/b](" in row  # the real repo-link cell is still a live, unescaped link
 
 
 def test_render_graded_md_groups_by_grade_and_includes_reuse_plan():

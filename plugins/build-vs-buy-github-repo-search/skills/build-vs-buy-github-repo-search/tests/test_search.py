@@ -32,9 +32,11 @@ def test_query_follows_double_dash_so_a_leading_dash_is_not_a_flag():
         assert cmd.index("--limit") < cmd.index("--")
 
 
-def test_limit_is_capped_at_100():
-    cmd = build_gh_command(_q(), limit=500)
-    assert cmd[cmd.index("--limit") + 1] == "100"
+def test_result_count_is_capped_at_100_even_when_more_fetched():
+    hits = [make_gh_hit(fullName=f"o/r{i}") for i in range(150)]
+    out = run_searches([_q()], lambda c: (0, json.dumps(hits), ""), limit=500, sleep=lambda s: None)
+    assert len(out[0]["hits"]) == 100
+    assert out[0]["truncated"] is True
 
 
 def test_code_query_builds_gh_search_code():
@@ -82,14 +84,39 @@ def test_one_failing_query_does_not_abort_the_rest():
     assert out[1]["error"] is None and len(out[1]["hits"]) == 1
 
 
-def test_truncated_true_when_hits_reach_limit():
-    hits = [make_gh_hit(fullName=f"o/r{i}") for i in range(3)]
+def test_truncated_true_when_more_than_limit_available():
+    # search fetches limit+1 to probe for "more"; getting limit+1 back means truncation.
+    hits = [make_gh_hit(fullName=f"o/r{i}") for i in range(4)]
 
     def runner(cmd):
         return (0, json.dumps(hits), "")
 
     out = run_searches([_q()], runner, limit=3, sleep=lambda s: None)
     assert out[0]["truncated"] is True
+    assert len(out[0]["hits"]) == 3  # kept results are capped at the limit
+
+
+def test_truncated_false_when_exactly_limit_results_exist():
+    # Exactly `limit` results with no more available must NOT be flagged truncated.
+    hits = [make_gh_hit(fullName=f"o/r{i}") for i in range(3)]
+
+    def runner(cmd):
+        return (0, json.dumps(hits), "")
+
+    out = run_searches([_q()], runner, limit=3, sleep=lambda s: None)
+    assert out[0]["truncated"] is False
+    assert len(out[0]["hits"]) == 3
+
+
+def test_search_fetches_one_more_than_limit_to_detect_truncation():
+    seen = []
+
+    def runner(cmd):
+        seen.append(cmd)
+        return (0, "[]", "")
+
+    run_searches([_q()], runner, limit=10, sleep=lambda s: None)
+    assert seen[0][seen[0].index("--limit") + 1] == "11"
 
 
 def test_truncated_false_when_hits_below_limit():
@@ -117,6 +144,19 @@ def test_throttle_sleeps_between_queries_but_not_before_first():
     run_searches([_q(qid="a"), _q(qid="b"), _q(qid="c")], runner, sleep=sleeps.append)
     assert len(sleeps) == 2
     assert all(s >= 2.0 for s in sleeps)  # 30/min => >= 2s apart
+
+
+def test_no_throttle_before_first_real_search_after_leading_malformed():
+    # A leading malformed entry makes no gh call, so it must not trigger a sleep
+    # before the first real search (the throttle spaces REAL requests, not loop steps).
+    sleeps = []
+    bad = {"id": "q0", "family": "narrow"}  # missing 'query' -> recorded, never run
+
+    def runner(cmd):
+        return (0, "[]", "")
+
+    run_searches([bad, _q(qid="a"), _q(qid="b")], runner, sleep=sleeps.append)
+    assert len(sleeps) == 1  # only between the two real searches
 
 
 def test_preflight_auth_reports_when_logged_out():
