@@ -16,7 +16,7 @@ with three plugins:
 
 1. Add the marketplace:
    ```
-   /plugin marketplace add markddavidoff/ai-dev-worflow-skills
+   /plugin marketplace add BeepBoopEnterprises/ai-dev-worflow-skills
    ```
 2. Install whichever plugin(s) you want from the marketplace — `session-continuity`,
    `extract-to-marketplace`, `build-vs-buy-github-repo-search`, or any mix.
