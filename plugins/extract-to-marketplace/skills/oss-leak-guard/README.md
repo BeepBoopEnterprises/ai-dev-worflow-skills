@@ -62,17 +62,13 @@ always exit 0, regardless of what they find.
 
 ## Testing
 
-```
-bats oss-leak-guard/tests/*.bats
-```
-
-or, from the repo root:
+From this skill's directory (needs [`bats`](https://github.com/bats-core/bats-core)):
 
 ```
-make test-oss-leak-guard
+bats tests/
 ```
 
 ## Install
 
-Installed as a version-controlled, top-level skill and symlinked into the local
-Claude Code skills directory via the `add-skill-to-tooling` skill.
+Available automatically once the `extract-to-marketplace` plugin is installed —
+no symlink or manual step needed.

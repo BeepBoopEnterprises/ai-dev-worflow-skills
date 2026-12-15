@@ -4,8 +4,8 @@
     "name": "Mark Davidoff"
   },
   "metadata": {
-    "description": "AI development skills marketplace: tools for keeping Claude Code sessions pausable, resumable, and checkpointed across interruptions, and for publishing a monorepo's own skills as installable plugins.",
-    "version": "0.2.0"
+    "description": "AI development skills marketplace: tools for keeping Claude Code sessions pausable, resumable, and checkpointed across interruptions, for publishing a monorepo's own skills as installable plugins, and for hunting GitHub for reusable prior art before building.",
+    "version": "0.3.0"
   },
   "plugins": [
     {
@@ -34,6 +34,20 @@
         "publishing",
         "open-source",
         "skills"
+      ]
+    },
+    {
+      "name": "build-vs-buy-github-repo-search",
+      "source": "./plugins/build-vs-buy-github-repo-search",
+      "description": "A build-vs-buy gate: after a design or plan, hunt GitHub for reusable prior art and return a ranked, graded corpus of candidate repos, with a reuse plan for each repo worth using.",
+      "version": "0.1.0",
+      "category": "productivity",
+      "keywords": [
+        "github",
+        "search",
+        "build-vs-buy",
+        "reuse",
+        "prior-art"
       ]
     }
   ]
